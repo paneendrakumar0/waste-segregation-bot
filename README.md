@@ -12,41 +12,37 @@ This project is organized into multiple components to ensure a clear separation 
 
 ## Getting Started
 
-### Prerequisites
-- Python 3.9+
-- Node.js 18+
+You can run this project either natively or using Docker.
 
-### 1. Backend Setup
+### Option A: Using Docker (Recommended)
 
+1. Make sure you have Docker and Docker Compose installed.
+2. Open a terminal in the project root and run:
+   ```bash
+   docker-compose up --build
+   ```
+3. The Web UI will be available at `http://localhost:5173`.
+4. The Backend API will be available at `http://localhost:8000`.
+
+### Option B: Native Setup
+
+#### 1. Backend Setup
 Open a terminal and navigate to the project root:
-
 ```bash
-# Create a virtual environment (optional but recommended)
+# Create and activate virtual environment
 python -m venv venv
-# Activate on Windows:
-venv\Scripts\activate
-# Activate on Mac/Linux:
-source venv/bin/activate
+# Windows: venv\Scripts\activate | Mac/Linux: source venv/bin/activate
 
-# Install Python dependencies
+# Install dependencies and start server
 pip install -r requirements.txt
-
-# Start the FastAPI server
 python backend/main.py
 ```
-The API will be available at `http://localhost:8000`.
 
-### 2. Frontend Setup
-
+#### 2. Frontend Setup
 Open a new terminal and navigate to the `frontend` directory:
-
 ```bash
 cd frontend
-
-# Install Node.js dependencies
 npm install
-
-# Start the development server
 npm run dev
 ```
 The Web UI will be available at `http://localhost:5173`.
@@ -58,9 +54,9 @@ The Web UI will be available at `http://localhost:5173`.
 4. The system will pass the image to the model and display the predicted waste category.
 
 ## Phased Development Strategy
-This project was developed in iterative phases, with each phase tracked on a dedicated branch:
 - `phase-1-setup`: Initial structure and dependencies.
 - `phase-2-ml-model`: PyTorch definitions and inference wrapper.
 - `phase-3-backend-api`: FastAPI backend integration.
 - `phase-4-frontend`: React UI implementation.
 - `phase-5-final-integration`: Final integration and documentation.
+- `phase-6-dockerization`: Containerized the application with Docker and Docker Compose.

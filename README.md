@@ -60,3 +60,4 @@ The Web UI will be available at `http://localhost:5173`.
 - `phase-4-frontend`: React UI implementation.
 - `phase-5-final-integration`: Final integration and documentation.
 - `phase-6-dockerization`: Containerized the application with Docker and Docker Compose.
+- `phase-7-model-training`: Consolidated datasets and built the model training pipeline.

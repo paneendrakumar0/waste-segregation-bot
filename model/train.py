@@ -33,9 +33,10 @@ def train_model(data_dir, epochs=10, batch_size=32, lr=0.001, save_path="weights
     model = WasteClassifier(num_classes=len(full_dataset.classes))
     model = model.to(device)
 
-    # Loss and optimizer
-    criterion = nn.CrossEntropyLoss()
-    optimizer = optim.Adam(model.parameters(), lr=lr)
+    # Loss and optimizer with label smoothing and AdamW for better generalization
+    criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
+    optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
+    scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
     # Training Loop
     best_acc = 0.0
@@ -76,11 +77,13 @@ def train_model(data_dir, epochs=10, batch_size=32, lr=0.001, save_path="weights
             best_acc = val_acc
             torch.save(model.state_dict(), save_path)
             print(f"Saved new best model to {save_path}")
+            
+        scheduler.step()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train Waste Segregation Model")
     parser.add_argument("--data_dir", type=str, default="../data/dataset", help="Path to dataset directory")
-    parser.add_argument("--epochs", type=int, default=10, help="Number of training epochs")
+    parser.add_argument("--epochs", type=int, default=30, help="Number of training epochs")
     parser.add_argument("--batch_size", type=int, default=32, help="Batch size")
     parser.add_argument("--lr", type=float, default=0.001, help="Learning rate")
     parser.add_argument("--save_path", type=str, default="model_weights.pth", help="Path to save the best model weights")

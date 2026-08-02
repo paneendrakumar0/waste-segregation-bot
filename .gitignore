@@ -81,3 +81,5 @@ walkthrough.md
 .vscode/
 *.swp
 *.swo
+*.pth
+data/

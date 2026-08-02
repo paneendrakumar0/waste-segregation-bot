@@ -8,9 +8,13 @@ import os
 # Initialize the model once when the module is imported
 model = WasteClassifier(num_classes=len(WASTE_CLASSES))
 
-# Load dummy or actual weights here (for now, we'll just leave it uninitialized for structural purposes)
-# if os.path.exists('weights.pth'):
-#     model.load_state_dict(torch.load('weights.pth'))
+# Load actual weights
+weights_path = os.path.join(os.path.dirname(__file__), 'model_weights.pth')
+if os.path.exists(weights_path):
+    model.load_state_dict(torch.load(weights_path, map_location=torch.device('cpu')))
+    print(f"Loaded model weights from {weights_path}")
+else:
+    print(f"Warning: No model weights found at {weights_path}")
 model.eval()
 
 # Preprocessing transforms (standard for ResNet on ImageNet)

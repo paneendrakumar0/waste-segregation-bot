@@ -4,15 +4,30 @@ import torch.optim as optim
 from torch.utils.data import DataLoader, random_split
 import os
 import argparse
+from torch.utils.data import Dataset
 from classifier import WasteClassifier, WASTE_CLASSES
 from dataset import WasteDataset, get_train_transforms, get_val_transforms
 
-def train_model(data_dir, epochs=10, batch_size=32, lr=0.001, save_path="weights.pth"):
+class TransformWrapper(Dataset):
+    def __init__(self, subset, transform=None):
+        self.subset = subset
+        self.transform = transform
+        
+    def __getitem__(self, index):
+        image, label = self.subset[index]
+        if self.transform:
+            image = self.transform(image)
+        return image, label
+        
+    def __len__(self):
+        return len(self.subset)
+
+def train_model(data_dir, epochs=30, batch_size=32, lr=0.001, save_path="weights.pth"):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Training on device: {device}")
 
-    # Load full dataset
-    full_dataset = WasteDataset(root_dir=data_dir, transform=get_train_transforms())
+    # Load full dataset without transforms
+    full_dataset = WasteDataset(root_dir=data_dir, transform=None)
     
     if len(full_dataset) == 0:
         print(f"Error: No images found in {data_dir}. Please ensure the directory contains subfolders of images.")
@@ -21,13 +36,14 @@ def train_model(data_dir, epochs=10, batch_size=32, lr=0.001, save_path="weights
     # Split into train and validation (80% / 20%)
     train_size = int(0.8 * len(full_dataset))
     val_size = len(full_dataset) - train_size
-    train_dataset, val_dataset = random_split(full_dataset, [train_size, val_size])
+    train_subset, val_subset = random_split(full_dataset, [train_size, val_size])
     
-    # Overwrite validation transform
-    val_dataset.dataset.transform = get_val_transforms()
+    # Apply proper transforms using the wrapper
+    train_dataset = TransformWrapper(train_subset, transform=get_train_transforms())
+    val_dataset = TransformWrapper(val_subset, transform=get_val_transforms())
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=4)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=4)
+    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
 
     # Initialize model
     model = WasteClassifier(num_classes=len(full_dataset.classes))

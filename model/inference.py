@@ -31,7 +31,17 @@ def predict_image(image_bytes: bytes) -> str:
     and returns the predicted waste category as a string.
     """
     try:
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        image = Image.open(io.BytesIO(image_bytes))
+        
+        # Handle transparent PNGs by pasting over a white background
+        if image.mode in ('RGBA', 'LA') or (image.mode == 'P' and 'transparency' in image.info):
+            image = image.convert('RGBA')
+            background = Image.new('RGBA', image.size, (255, 255, 255, 255))
+            background.paste(image, mask=image)
+            image = background.convert('RGB')
+        else:
+            image = image.convert('RGB')
+            
         input_tensor = preprocess(image)
         input_batch = input_tensor.unsqueeze(0) # create a mini-batch as expected by the model
 
